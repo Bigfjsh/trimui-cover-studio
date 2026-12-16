@@ -9,7 +9,7 @@ Thả ảnh PNG, JPG hoặc WebP vào trang rồi bấm **Tải icon.png**. Côn
 ## Tạo bìa cho game port
 
 - Chọn **Hộp 3D**, **Thẻ SD** hoặc **Ngang**. Đổi tên máy in trên bìa bằng menu phía trên bản xem trước.
-- Với **Hộp 3D**, chọn một trong tám màu có sẵn, dùng vòng màu hoặc nhập mã HEX như `#1E88E5`. Màu áp dụng cho nhãn, gáy và viền hộp, giữ nguyên màu tranh.
+- Với **Hộp 3D**, chọn một trong tám màu có sẵn, dùng vòng màu hoặc nhập mã HEX như `#1E88E5`. Màu áp dụng cho tem GAME PORT và gáy hộp, giữ nguyên màu tranh.
 - **Vừa khung** giữ trọn ảnh gốc. **Lấp đầy** cho phép cắt ảnh và kéo để chọn vùng hiển thị.
 - Giữ **Ports · 200 × 200** nếu thường đổi giữa ba mức hiển thị trên Brick Pro StockOS. Khung vuông có lề trong suốt để bìa giữ tỉ lệ và không che tên game. Khi dùng riêng mức lớn, **400 × 300** cho nhiều chi tiết hơn nhưng có thể bị kéo dài ở lưới vừa và nhỏ.
 
@@ -17,7 +17,7 @@ Kiểm tra trường `icon` trong `config.json` của port. Nếu giá trị là
 
 ## Khung hộp trong suốt
 
-Mẫu vỏ hộp của **fbsgames** được tải từ [Cover Generator của xErik444x](https://xerik444x.github.io/caratula_generator/). Trình duyệt ghép tranh, đổi màu và thay nhãn TrimUI trên máy của bạn. Yêu cầu tải [khung PNG](https://xerik444x.github.io/caratula_generator/img/cover.png) không chứa ảnh bìa hoặc tên game. Nếu không tải được đúng phiên bản của khung, công cụ dùng mẫu 3D dự phòng có sẵn trong HTML.
+Mẫu vỏ hộp của **fbsgames** được tải từ [Cover Generator của xErik444x](https://xerik444x.github.io/caratula_generator/). Công cụ chỉ giữ viền nhựa và bản lề, bỏ toàn bộ phần in cũ rồi ghép tem TrimUI mới trên máy của bạn. Yêu cầu tải [khung PNG](https://xerik444x.github.io/caratula_generator/img/cover.png) không chứa ảnh bìa hoặc tên game. Nếu không tải được đúng phiên bản của khung, công cụ dùng mẫu 3D dự phòng có sẵn trong HTML.
 
 ## Phát triển
 

@@ -54,7 +54,7 @@ function shell(g,s){
    g.save();g.scale(.86,.86);mark(g,s,44,86,1349);g.restore()
  }
 }
-function lettering(g,s,w,h,wide,extent=h){
+function lettering(g,s,w,h,wide){
  const text=s.title.trim().toUpperCase(),sub=s.subtitle.trim().toUpperCase()
  const title=s.showTitle&&text,tag=s.showSub&&sub
  if(!title&&!tag)return
@@ -62,7 +62,7 @@ function lettering(g,s,w,h,wide,extent=h){
  const y=tag?h*.895:h*.935
  const shade=g.createLinearGradient(0,h*(title?.48:.76),0,h)
  shade.addColorStop(0,'#07091a00');shade.addColorStop(.65,'#0809198a');shade.addColorStop(1,'#060920ec')
- panel(g,0,0,w,extent,0,shade)
+ panel(g,0,0,w,h,0,shade)
  if(title){
    const words=text.split(/\s+/)
    g.save()
@@ -136,7 +136,7 @@ function draw(canvas,s,img,scale=1){
  const g=canvas.getContext('2d')
  g.scale(canvas.width/t.w,canvas.height/t.h)
  g.imageSmoothingQuality='high'
- if(s.type==='case')return sleevePixels?drawSleeve(g,s,img):renderCase(g,s,img,t)
+ if(s.type==='case')return clearFrame?drawSleeve(g,s,img,t):renderCase(g,s,img,t)
  shell(g,s)
  printArtwork(g,s,img,t,wide)
 }
