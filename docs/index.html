@@ -204,9 +204,10 @@ dialog::backdrop{background:#12131866}
     <div class="below">
       <span class="hint"><svg><use href="#move"/></svg>Kéo ảnh để căn vị trí</span>
       <label class="select size">
-        <b>PNG</b><span id="dim">400 × 300 px</span><svg class="chevron"><use href="#down"/></svg>
+        <b>PNG</b><span id="dim">Ports · 200 × 200</span><svg class="chevron"><use href="#down"/></svg>
         <select id="size" aria-label="Kích thước xuất PNG">
-          <option value="400x300">400 × 300 px · Ports</option>
+          <option value="ports">Ports · 200 × 200 px · Cả 3 mức</option>
+          <option value="400x300">400 × 300 px · Chỉ nên dùng mức lớn</option>
           <option value="150x150">150 × 150 px</option>
           <option value="300x300">300 × 300 px</option>
           <option value="512x512">512 × 512 px</option>
@@ -220,7 +221,8 @@ dialog::backdrop{background:#12131866}
 <dialog id="info">
   <div class="row"><h2>Tạo bìa cho game port</h2><button id="dismiss" aria-label="Đóng"><svg><use href="#close"/></svg></button></div>
   <p>Thả ảnh vào trang hoặc dán bằng <kbd>Ctrl + V</kbd>. Chọn <b>Tải icon.png</b> để lưu ảnh. Ảnh được xử lý ngay trong trình duyệt.</p>
-  <p>Mẫu <b>Ngang</b> lấp đầy khung 400 × 300. Thẻ SD và hộp game giữ đúng tỉ lệ, hai bên trong suốt. Chọn <b>Vừa khung</b> để giữ toàn bộ ảnh gốc.</p>
+  <p>Trên Brick Pro StockOS, giữ <b>Ports · 200 × 200</b> để dùng cả ba mức hiển thị. Lề trong suốt giúp bìa giữ tỉ lệ và chừa chỗ cho tên game.</p>
+  <p>Nếu chỉ dùng mức lớn, có thể chọn <b>400 × 300</b> để bìa nét hơn. Ở hai mức còn lại, máy có thể kéo dài ảnh này. Chọn <b>Vừa khung</b> để giữ toàn bộ ảnh gốc trong bìa.</p>
   <p>Với port dùng <code>"icon": "icon.png"</code> trong <code>config.json</code>, chép ảnh vào <code>Ports/&lt;thư mục game&gt;/</code> trên thẻ nhớ. Kiểm tra tên tệp và sao lưu icon cũ trước khi thay. Một số port kiểm tra cả mã băm của icon.</p>
 </dialog>
 <div role="status" id="toast" hidden></div>
@@ -351,9 +353,94 @@ function landscape(){
   return c
 }
 
+// A printed insert under a clear sleeve, seen slightly from the spine.
+function caseEdge(g,path,colors){
+ for(const [width,color] of colors){
+   g.lineWidth=width;g.strokeStyle=color;g.stroke(path)
+ }
+}
+function caseFace(g,s,img,t){
+ const edge=new Path2D()
+ edge.roundRect(12,13,916,1414,25)
+ const acrylic=blend(g,0,0,940,1440,['#f9ffff','#8996ae','#f3faff','#b4c5db','#65748d','#f4fbff','#9aaabd'])
+ g.fillStyle=acrylic;g.fill(edge)
+ caseEdge(g,edge,[[22,'#536078'],[19,acrylic],[13,'#ffffffbc'],[10,'#95a8c4'],[7,acrylic],[3,'#ffffffdf']])
+ g.save()
+ g.beginPath();g.roundRect(24,29,892,1382,10);g.clip()
+ panel(g,24,29,892,1382,0,'#15131c')
+ printArtwork(g,s,img,t)
+ // Die-cut header, separated from the artwork by a narrow foil line.
+ const ribbon=new Path2D('M24 29H554L478 123Q462 143 440 143H24Z')
+ g.fillStyle=blend(g,25,20,480,125,['#b7290a','#f94613','#ff7533']);g.fill(ribbon)
+ g.save();g.translate(58,114);g.transform(1,0,-.22,1,0,0)
+ g.fillStyle='#fff';g.font='1000 81px Inter';g.letterSpacing='-4px';g.fillText('TRIMUI',0,0)
+ for(let i=0;i<3;i++)panel(g,315+24*i,-59,16,60,1,['#ffe5cd','#ffc29a','#ff9f6a'][i])
+ g.restore()
+ g.fillStyle='#fff';g.textAlign='right';g.letterSpacing='2px';g.font='850 38px Inter'
+ g.fillText(s.model,880,88,275)
+ g.fillStyle='#ff9765';g.font='700 17px Inter';g.letterSpacing='5px'
+ g.fillText('GAME PORT',882,119)
+ g.textAlign='start';g.letterSpacing='0px'
+ panel(g,24,142,892,3,0,'#ff7344')
+ // Curved reflections on the clear sleeve.
+ panel(g,24,29,892,1382,0,blend(g,24,0,57,0,['#050d1d94','#e3f3ff55','#fff1','#fff0']))
+ panel(g,875,29,41,1382,0,blend(g,875,0,41,0,['#eefaff00','#e6f4ff11','#0105159a']))
+ const sheen=g.createLinearGradient(144,0,850,1260)
+ for(const [at,c] of [[0,'#ffffff0b'],[.23,'#ffffff04'],[.36,'#ffffff1a'],[.361,'#ffffff02'],[.65,'#ffffff00'],[.96,'#b1c9eb13'],[1,'#ffffff03']])sheen.addColorStop(at,c)
+ panel(g,24,29,892,1382,0,sheen)
+ g.restore()
+ const seam=new Path2D()
+ seam.roundRect(22,26,896,1388,11)
+ caseEdge(g,seam,[[6,'#37476388'],[3,'#fafcffcd']])
+ for(const y of [6,1415]){
+   panel(g,36,y,865,18,7,blend(g,36,y,0,18,['#ffffffc9','#c8d9f77a','#4458788c','#eafaff','#8598af']))
+   for(const x of [62,172,702,813])panel(g,x,y+4,56,7,3,'#fff9')
+ }
+}
+function caseSpine(g,s){
+ const edge=new Path2D('M91 2L21 35Q2 44 2 67V1373Q2 1396 21 1405L91 1438Z')
+ g.fillStyle=blend(g,0,0,92,0,['#73869f','#fff','#8891a5','#eff6ff','#8c9caf','#fff','#c3d1e7'])
+ g.fill(edge)
+ g.save();g.clip(edge)
+ const insert=new Path2D('M12 68L90 29V1411L12 1372Z')
+ g.fillStyle=blend(g,0,0,92,0,['#10101b','#363340','#171422','#171421','#2d2835','#0d0c15'])
+ g.fill(insert)
+ g.fillStyle=blend(g,0,0,90,0,['#a53c1c','#ea5226','#b3340e'])
+ g.fill(new Path2D('M12 68L90 29V143L12 174Z'))
+ g.save();g.translate(51,720);g.rotate(Math.PI/2)
+ g.transform(1,0,-.18,1,0,0);g.textAlign='center';g.fillStyle='#fcfbff'
+ g.font='1000 63px Inter';g.letterSpacing='-2px';g.fillText('TRIMUI',-128,22)
+ g.font='700 26px Inter';g.letterSpacing='3px';g.fillText(s.model,131,11,222)
+ g.restore()
+ for(let i=0;i<3;i++)panel(g,33,1260+20*i,38,12,1,s.accent)
+ panel(g,6,34,18,1372,8,blend(g,6,0,18,0,['#ffffff15','#fff8','#bbc7fd00']))
+ panel(g,74,8,14,1424,5,blend(g,74,0,14,0,['#fcffff00','#ebfbff80','#fff0']))
+ g.restore()
+}
+// Project vertical lines with perspective-correct texture coordinates.
+// Each output column is filled once, avoiding seams between triangles.
+function renderCase(g,s,img,t){
+ const face=document.createElement('canvas')
+ face.width=940;face.height=1440
+ caseFace(face.getContext('2d'),s,img,t)
+ const result=document.createElement('canvas')
+ result.width=t.w;result.height=t.h
+ const out=result.getContext('2d')
+ caseSpine(out,s)
+ const left=82,span=t.w-left,farScale=.906
+ for(let x=0;x<span;x++){
+   const u=(x+.5)/span,scale=1-u*(1-farScale)
+   const tx=face.width*u*farScale/scale
+   out.drawImage(face,Math.max(0,Math.min(face.width-1,tx-.5)),0,1,face.height,
+     left+x,(1-scale)*t.h/2,1,t.h*scale)
+ }
+ panel(out,84,16,24,1408,10,blend(out,84,0,24,0,['#15193472','#fff9','#cedff47b','#7789a6ab','#fff9','#fff0']))
+ g.drawImage(result,0,0)
+}
+
 const templates={
  sd:{name:'Thẻ SD',w:960,h:1248,box:[51,157,858,1016,31]},
- case:{name:'Hộp game',w:900,h:1350,box:[74,144,801,1178,12]},
+ case:{name:'Hộp 3D',w:1024,h:1440,box:[24,143,892,1268,6]},
  wide:{name:'Ngang',w:1200,h:900,box:[0,108,1200,792,0]},
 
 }
@@ -405,11 +492,6 @@ function shell(g,s){
  }else if(s.type==='wide'){
    panel(g,0,0,1200,900,36,'#1e2027')
    g.save();g.scale(.86,.86);mark(g,s,44,86,1349);g.restore()
- }else if(s.type==='case'){
-   panel(g,0,0,900,1350,39,blend(g,0,0,0,1350,['#575a63','#14171b','#30323b','#101115']))
-   panel(g,12,10,876,1325,30,'#222329')
-   panel(g,19,23,42,1299,14,blend(g,19,0,42,0,['#0b0c10','#474953','#1a1b20','#0e0e11']))
-   mark(g,s,95,95,848)
  }
 }
 function lettering(g,s,w,h,wide){
@@ -494,7 +576,11 @@ function draw(canvas,s,img,scale=1){
  const g=canvas.getContext('2d')
  g.scale(canvas.width/t.w,canvas.height/t.h)
  g.imageSmoothingQuality='high'
+ if(s.type==='case')return renderCase(g,s,img,t)
  shell(g,s)
+ printArtwork(g,s,img,t,wide)
+}
+function printArtwork(g,s,img,t,wide=false){
  const [x,y,w,h,r]=t.box
  g.save();g.translate(x,y);g.beginPath();g.roundRect(0,0,w,h,wide?[0,0,36,36]:r);g.clip()
  const {iw,ih,mx,my}=placement(s,img,t)
@@ -503,16 +589,24 @@ function draw(canvas,s,img,scale=1){
  g.drawImage(img,(w-iw)/2+s.x*mx,(h-ih)/2+s.y*my,iw,ih)
  lettering(g,s,w,h,wide)
  g.restore()
- if(s.type==='case')panel(g,74,144,801,1178,12,blend(g,74,0,70,0,['#ffffff36','#ffffff00','#18191a00']))
 }
 function outputCanvas(s,img){
- const t=templates[s.type], [w,h]=sizeOf(s), c=document.createElement('canvas')
- c.width=w;c.height=h
- const k=Math.min(w/t.w,h/t.h),g=c.getContext('2d')
+ const t=templates[s.type], [w,h]=sizeOf(s)
  const temp=document.createElement('canvas')
- draw(temp,s,img,Math.max(1,k))
+ draw(temp,s,img)
+ return fitOutput(temp,w,h,$('size').value==='ports')
+}
+// Brick Pro StockOS measures the two axes independently in grid views.
+// Leave space below the art for the game label in the six-tile view.
+function fitOutput(source,w,h,ports){
+ const c=document.createElement('canvas')
+ c.width=w;c.height=h
+ const g=c.getContext('2d')
+ const k=Math.min((ports?184:w)/source.width,(ports?150:h)/source.height)
+ const width=source.width*k,height=source.height*k
  g.imageSmoothingQuality='high'
- g.drawImage(temp,(w-t.w*k)/2,(h-t.h*k)/2,t.w*k,t.h*k)
+ const centerY=h/2-(ports?7:0)
+ g.drawImage(source,(w-width)/2,centerY-height/2,width,height)
  return c
 }
 
@@ -520,10 +614,11 @@ const $=id=>document.getElementById(id)
 const stage=document.querySelector('.stage'),art=$('art')
 const demo=landscape()
 let picture=demo,objectURL='',serial=0,drag=null,messageTimer,example=true
-const state={type:'sd',model:'BRICK PRO',accent:'#ff6429',fit:'cover',x:0,y:0,zoom:1}
+const state={type:'case',model:'BRICK PRO',accent:'#ff6429',fit:'cover',x:0,y:0,zoom:1}
 const cap=(v,a=-1,b=1)=>Math.min(b,Math.max(a,v))
 function sizeOf(s){
  const t=templates[s.type]
+ if($('size').value==='ports')return [200,200]
  return $('size').value==='native'?[t.w,t.h]:$('size').value.split('x').map(Number)
 }
 function message(txt){
@@ -544,7 +639,7 @@ function refresh(minis=false){
  state.showTitle=state.showSub=example||$('withText').checked
  draw(art,state,picture)
  $('deviceName').textContent=$('model').value
- $('dim').textContent=sizeOf(state).join(' × ')+' px'
+ $('dim').textContent=$('size').value==='ports'?'Ports · 200 × 200':sizeOf(state).join(' × ')+' px'
  $('zoom').value=Math.round(state.zoom*100)
  $('zoom').style.setProperty('--progress',(($('zoom').value-100)/2.5)+'%')
  $('percent').textContent=$('zoom').value+'%'

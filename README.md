@@ -4,13 +4,13 @@
 
 Thả ảnh PNG, JPG hoặc WebP vào trang rồi bấm **Tải icon.png**. Công cụ xử lý ảnh ngay trong trình duyệt. Ảnh bạn chọn không được gửi lên máy chủ.
 
-![Bản xem trước của TrimUI Cover Studio với mẫu thẻ SD](preview.png)
+![Bản xem trước của TrimUI Cover Studio với mẫu hộp 3D](preview.png)
 
 ## Tạo bìa cho game port
 
-- Chọn **Thẻ SD**, **Hộp game** hoặc **Ngang**. Đổi tên máy in trên bìa bằng menu phía trên bản xem trước.
+- Chọn **Hộp 3D**, **Thẻ SD** hoặc **Ngang**. Đổi tên máy in trên bìa bằng menu phía trên bản xem trước.
 - **Vừa khung** giữ trọn ảnh gốc. **Lấp đầy** cho phép cắt ảnh và kéo để chọn vùng hiển thị.
-- Mặc định ảnh xuất có kích thước **400 × 300 px**. Với mẫu dọc, hai bên trong suốt. Chọn kích thước khác ở menu dưới bản xem trước nếu port cần.
+- Giữ **Ports · 200 × 200** nếu thường đổi giữa ba mức hiển thị trên Brick Pro StockOS. Khung vuông có lề trong suốt để bìa giữ tỉ lệ và không che tên game. Khi dùng riêng mức lớn, **400 × 300** cho nhiều chi tiết hơn nhưng có thể bị kéo dài ở lưới vừa và nhỏ.
 
 Kiểm tra trường `icon` trong `config.json` của port. Nếu giá trị là `icon.png`, sao lưu ảnh cũ rồi chép ảnh mới vào cùng thư mục với `config.json`. Một số port kiểm tra mã băm của icon khi khởi động.
 

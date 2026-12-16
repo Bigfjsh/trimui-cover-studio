@@ -1,6 +1,6 @@
 const templates={
  sd:{name:'Thẻ SD',w:960,h:1248,box:[51,157,858,1016,31]},
- case:{name:'Hộp game',w:900,h:1350,box:[74,144,801,1178,12]},
+ case:{name:'Hộp 3D',w:1024,h:1440,box:[24,143,892,1268,6]},
  wide:{name:'Ngang',w:1200,h:900,box:[0,108,1200,792,0]},
 
 }
@@ -52,11 +52,6 @@ function shell(g,s){
  }else if(s.type==='wide'){
    panel(g,0,0,1200,900,36,'#1e2027')
    g.save();g.scale(.86,.86);mark(g,s,44,86,1349);g.restore()
- }else if(s.type==='case'){
-   panel(g,0,0,900,1350,39,blend(g,0,0,0,1350,['#575a63','#14171b','#30323b','#101115']))
-   panel(g,12,10,876,1325,30,'#222329')
-   panel(g,19,23,42,1299,14,blend(g,19,0,42,0,['#0b0c10','#474953','#1a1b20','#0e0e11']))
-   mark(g,s,95,95,848)
  }
 }
 function lettering(g,s,w,h,wide){
@@ -141,7 +136,11 @@ function draw(canvas,s,img,scale=1){
  const g=canvas.getContext('2d')
  g.scale(canvas.width/t.w,canvas.height/t.h)
  g.imageSmoothingQuality='high'
+ if(s.type==='case')return renderCase(g,s,img,t)
  shell(g,s)
+ printArtwork(g,s,img,t,wide)
+}
+function printArtwork(g,s,img,t,wide=false){
  const [x,y,w,h,r]=t.box
  g.save();g.translate(x,y);g.beginPath();g.roundRect(0,0,w,h,wide?[0,0,36,36]:r);g.clip()
  const {iw,ih,mx,my}=placement(s,img,t)
@@ -150,15 +149,23 @@ function draw(canvas,s,img,scale=1){
  g.drawImage(img,(w-iw)/2+s.x*mx,(h-ih)/2+s.y*my,iw,ih)
  lettering(g,s,w,h,wide)
  g.restore()
- if(s.type==='case')panel(g,74,144,801,1178,12,blend(g,74,0,70,0,['#ffffff36','#ffffff00','#18191a00']))
 }
 function outputCanvas(s,img){
- const t=templates[s.type], [w,h]=sizeOf(s), c=document.createElement('canvas')
- c.width=w;c.height=h
- const k=Math.min(w/t.w,h/t.h),g=c.getContext('2d')
+ const t=templates[s.type], [w,h]=sizeOf(s)
  const temp=document.createElement('canvas')
- draw(temp,s,img,Math.max(1,k))
+ draw(temp,s,img)
+ return fitOutput(temp,w,h,$('size').value==='ports')
+}
+// Brick Pro StockOS measures the two axes independently in grid views.
+// Leave space below the art for the game label in the six-tile view.
+function fitOutput(source,w,h,ports){
+ const c=document.createElement('canvas')
+ c.width=w;c.height=h
+ const g=c.getContext('2d')
+ const k=Math.min((ports?184:w)/source.width,(ports?150:h)/source.height)
+ const width=source.width*k,height=source.height*k
  g.imageSmoothingQuality='high'
- g.drawImage(temp,(w-t.w*k)/2,(h-t.h*k)/2,t.w*k,t.h*k)
+ const centerY=h/2-(ports?7:0)
+ g.drawImage(source,(w-width)/2,centerY-height/2,width,height)
  return c
 }

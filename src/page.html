@@ -85,9 +85,10 @@
     <div class="below">
       <span class="hint"><svg><use href="#move"/></svg>Kéo ảnh để căn vị trí</span>
       <label class="select size">
-        <b>PNG</b><span id="dim">400 × 300 px</span><svg class="chevron"><use href="#down"/></svg>
+        <b>PNG</b><span id="dim">Ports · 200 × 200</span><svg class="chevron"><use href="#down"/></svg>
         <select id="size" aria-label="Kích thước xuất PNG">
-          <option value="400x300">400 × 300 px · Ports</option>
+          <option value="ports">Ports · 200 × 200 px · Cả 3 mức</option>
+          <option value="400x300">400 × 300 px · Chỉ nên dùng mức lớn</option>
           <option value="150x150">150 × 150 px</option>
           <option value="300x300">300 × 300 px</option>
           <option value="512x512">512 × 512 px</option>
@@ -101,7 +102,8 @@
 <dialog id="info">
   <div class="row"><h2>Tạo bìa cho game port</h2><button id="dismiss" aria-label="Đóng"><svg><use href="#close"/></svg></button></div>
   <p>Thả ảnh vào trang hoặc dán bằng <kbd>Ctrl + V</kbd>. Chọn <b>Tải icon.png</b> để lưu ảnh. Ảnh được xử lý ngay trong trình duyệt.</p>
-  <p>Mẫu <b>Ngang</b> lấp đầy khung 400 × 300. Thẻ SD và hộp game giữ đúng tỉ lệ, hai bên trong suốt. Chọn <b>Vừa khung</b> để giữ toàn bộ ảnh gốc.</p>
+  <p>Trên Brick Pro StockOS, giữ <b>Ports · 200 × 200</b> để dùng cả ba mức hiển thị. Lề trong suốt giúp bìa giữ tỉ lệ và chừa chỗ cho tên game.</p>
+  <p>Nếu chỉ dùng mức lớn, có thể chọn <b>400 × 300</b> để bìa nét hơn. Ở hai mức còn lại, máy có thể kéo dài ảnh này. Chọn <b>Vừa khung</b> để giữ toàn bộ ảnh gốc trong bìa.</p>
   <p>Với port dùng <code>"icon": "icon.png"</code> trong <code>config.json</code>, chép ảnh vào <code>Ports/&lt;thư mục game&gt;/</code> trên thẻ nhớ. Kiểm tra tên tệp và sao lưu icon cũ trước khi thay. Một số port kiểm tra cả mã băm của icon.</p>
 </dialog>
 <div role="status" id="toast" hidden></div>

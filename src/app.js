@@ -2,10 +2,11 @@ const $=id=>document.getElementById(id)
 const stage=document.querySelector('.stage'),art=$('art')
 const demo=landscape()
 let picture=demo,objectURL='',serial=0,drag=null,messageTimer,example=true
-const state={type:'sd',model:'BRICK PRO',accent:'#ff6429',fit:'cover',x:0,y:0,zoom:1}
+const state={type:'case',model:'BRICK PRO',accent:'#ff6429',fit:'cover',x:0,y:0,zoom:1}
 const cap=(v,a=-1,b=1)=>Math.min(b,Math.max(a,v))
 function sizeOf(s){
  const t=templates[s.type]
+ if($('size').value==='ports')return [200,200]
  return $('size').value==='native'?[t.w,t.h]:$('size').value.split('x').map(Number)
 }
 function message(txt){
@@ -26,7 +27,7 @@ function refresh(minis=false){
  state.showTitle=state.showSub=example||$('withText').checked
  draw(art,state,picture)
  $('deviceName').textContent=$('model').value
- $('dim').textContent=sizeOf(state).join(' × ')+' px'
+ $('dim').textContent=$('size').value==='ports'?'Ports · 200 × 200':sizeOf(state).join(' × ')+' px'
  $('zoom').value=Math.round(state.zoom*100)
  $('zoom').style.setProperty('--progress',(($('zoom').value-100)/2.5)+'%')
  $('percent').textContent=$('zoom').value+'%'
