@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrimUI Cover Studio</title>
-<meta name="description" content="Thả ảnh bìa game và tải icon.png cho TrimUI Brick, Brick Pro, Smart Pro và Smart Pro S. Ảnh được xử lý ngay trên trình duyệt.">
+<meta name="description" content="Tạo bìa game port và tự căn icon ứng dụng cho TrimUI. Xem trước lưới Apps trên Brick Pro. Ảnh được xử lý ngay trong trình duyệt.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23fa5925'/%3E%3Cpath fill='white' d='M15 7.5h10v7.5h7.5v10H25v7.5H15V25H7.5V15H15Z'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#fafafa">
 <style>/*styles*/</style>
@@ -24,23 +24,30 @@
   <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
   <symbol id="replace" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+  <symbol id="appsGlyph" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
 </svg>
 <header>
   <h1><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#fa5925"/><path fill="white" d="M15 7.5h10v7.5h7.5v10H25v7.5H15V25H7.5V15H15Z"/><circle cx="20" cy="20" r="2.4" fill="#fa5925"/></svg><strong>TrimUI</strong><span>Cover Studio</span></h1>
+  <nav aria-label="Công cụ">
+    <a id="portsLink" href="#ports" aria-current="page"><svg><use href="#device"/></svg>Bìa game</a>
+    <a id="appsLink" href="#apps"><svg><use href="#appsGlyph"/></svg>Icon ứng dụng</a>
+  </nav>
   <div class="actions">
     <button id="guide" aria-label="Cách dùng"><svg><use href="#help"/></svg><span>Cách dùng</span></button>
-    <button id="save" class="primary"><svg><use href="#download"/></svg>Tải icon.png</button>
+    <button id="save" class="primary"><svg><use href="#download"/></svg><span id="saveLabel">Tải icon.png</span></button>
   </div>
 </header>
 <main>
   <aside>
     <section>
-      <h2>Ảnh bìa</h2>
+      <div class="row"><h2 id="imageTitle">Ảnh bìa</h2><button id="readConfig" class="appOnly">Đọc config.json</button></div>
+      <input id="configFile" type="file" accept=".json,application/json" hidden>
       <input type="file" id="file" hidden accept="image/png,image/jpeg,image/webp">
       <button id="picker">
         <span class="uploadicon"><svg><use href="#upload"/></svg></span>
         <span><b>Chọn ảnh</b> hoặc kéo thả vào đây</span>
-        <small>PNG, JPG hoặc WebP</small>
+        <small class="portOnly">PNG, JPG hoặc WebP</small>
+        <small class="appOnly">Có thể thả kèm config.json</small>
       </button>
       <div id="chosen" hidden>
         <img id="thumbnail" alt="">
@@ -49,7 +56,7 @@
         <button id="clear" title="Bỏ ảnh" aria-label="Bỏ ảnh"><svg><use href="#close"/></svg></button>
       </div>
     </section>
-    <section>
+    <section class="portOnly">
       <h2>Kiểu bìa</h2>
       <div id="types"></div>
       <div id="caseColors">
@@ -63,8 +70,21 @@
         <small id="credit" role="status">Đang tải khung hộp…</small>
       </div>
     </section>
+    <section class="appOnly">
+      <h2>Kiểu hiển thị trong StockOS</h2>
+      <div class="segment" id="profiles">
+        <button data-profile="icontop">icontop</button><button data-profile="icon">icon</button>
+      </div>
+      <p id="profileHint"></p>
+      <div class="configLine"><code id="snippet"></code><button id="copySnippet">Sao chép</button></div>
+      <div id="configResult" hidden><span></span><button id="forgetConfig" title="Bỏ cấu hình" aria-label="Bỏ cấu hình"><svg><use href="#close"/></svg></button></div>
+    </section>
     <section>
       <div class="row"><h2>Căn ảnh</h2><button id="reset"><svg><use href="#resetIcon"/></svg>Đặt lại</button></div>
+      <div class="appOnly switches">
+        <label><input type="checkbox" id="trim" checked>Bỏ lề trong suốt</label>
+        <label><input type="checkbox" id="round" checked>Bo góc như StockOS</label>
+      </div>
       <div class="segment" id="fit"><button data-mode="cover" aria-pressed="true">Lấp đầy</button><button data-mode="contain" aria-pressed="false">Vừa khung</button></div>
       <div class="zoomrow">
         <button aria-label="Thu nhỏ" id="less"><svg><use href="#minus"/></svg></button>
@@ -73,7 +93,7 @@
         <output id="percent" for="zoom">100%</output>
       </div>
     </section>
-    <section class="textpanel">
+    <section class="textpanel portOnly">
       <label class="row" for="withText"><h2>Thêm chữ</h2><input type="checkbox" role="switch" id="withText"></label>
       <div id="textFields" hidden>
         <input type="text" id="title" maxlength="55" placeholder="Tên game" aria-label="Tên game">
@@ -83,18 +103,20 @@
   </aside>
   <div class="workspace">
     <div class="tools">
-      <label class="select" id="deviceLabel">
+      <label class="select portOnly" id="deviceLabel">
         <svg><use href="#device"/></svg>
         <span id="deviceName">Brick Pro</span>
         <svg class="chevron"><use href="#down"/></svg>
         <select id="model" aria-label="Mẫu máy TrimUI"><option>Brick Pro</option><option>Brick</option><option>Smart Pro</option><option>Smart Pro S</option></select>
       </label>
+      <div class="segment appOnly" id="views"><button data-view="grid">Trên máy</button><button data-view="png">Ảnh PNG</button></div>
       <button id="full" aria-label="Phóng to bản xem trước" title="Phóng to bản xem trước"><svg><use href="#expand"/></svg></button>
     </div>
     <div class="stage"><canvas id="art" tabindex="0" aria-label="Bìa game. Kéo hoặc dùng phím mũi tên để căn ảnh."></canvas></div>
     <div class="below">
-      <span class="hint"><svg><use href="#move"/></svg>Kéo ảnh để căn vị trí</span>
-      <label class="select size">
+      <span class="hint" id="hint"><svg><use href="#move"/></svg><span id="hintText">Kéo ảnh để căn vị trí</span></span>
+      <span class="select size appOnly"><b>PNG</b>300 × 300 px</span>
+      <label class="select size portOnly">
         <b>PNG</b><span id="dim">Ports · 200 × 200</span><svg class="chevron"><use href="#down"/></svg>
         <select id="size" aria-label="Kích thước xuất PNG">
           <option value="ports">Ports · 200 × 200 px · Cả 3 mức</option>
@@ -106,15 +128,23 @@
         </select>
       </label>
     </div>
-    <div id="drop" hidden><svg><use href="#upload"/></svg>Thả ảnh vào đây</div>
+    <div id="drop" hidden><svg><use href="#upload"/></svg><span class="portOnly">Thả ảnh vào đây</span><span class="appOnly">Thả ảnh hoặc config.json vào đây</span></div>
   </div>
 </main>
 <dialog id="info">
-  <div class="row"><h2>Tạo bìa cho game port</h2><button id="dismiss" aria-label="Đóng"><svg><use href="#close"/></svg></button></div>
+  <div class="row"><h2 class="portOnly">Tạo bìa cho game port</h2><h2 class="appOnly">Tạo icon ứng dụng</h2><button id="dismiss" aria-label="Đóng"><svg><use href="#close"/></svg></button></div>
+  <div class="appOnly">
+    <p>Thả ảnh vào tab này. Nếu đã có app, thả thêm tệp <code>config.json</code> để nhận diện kiểu hiển thị và tên PNG. Tệp chỉ được đọc trong trình duyệt.</p>
+    <p>Với app mới, chọn <b>icontop</b>. Đặt <code>"icon": ""</code> và <code>"icontop": "icon.png"</code> trong cấu hình. Icon 200 × 200 nằm giữa ảnh PNG 300 × 300, giống các app mặc định.</p>
+    <p>App đã dùng <b>icon</b> có thể giữ cấu hình cũ. Hình sẽ được căn riêng cho lưới 3 × 2. Ở các mức khác, hình có thể nhỏ hơn so với <b>icontop</b>.</p>
+    <p>Chép PNG vào đường dẫn trong cấu hình ở <code>Apps/&lt;tên app&gt;/</code>. Sao lưu tệp cũ trước khi thay. Tên dưới icon chỉ có trong mô phỏng.</p>
+  </div>
+  <div class="portOnly">
   <p>Thả ảnh vào trang hoặc dán bằng <kbd>Ctrl + V</kbd>. Chọn <b>Tải icon.png</b> để lưu ảnh. Ảnh được xử lý ngay trong trình duyệt.</p>
   <p>Trên Brick Pro StockOS, giữ <b>Ports · 200 × 200</b> để dùng cả ba mức hiển thị. Lề trong suốt giúp bìa giữ tỉ lệ và chừa chỗ cho tên game.</p>
   <p>Nếu chỉ dùng mức lớn, có thể chọn <b>400 × 300</b> để bìa nét hơn. Ở hai mức còn lại, máy có thể kéo dài ảnh này. Chọn <b>Vừa khung</b> để giữ toàn bộ ảnh gốc trong bìa.</p>
   <p>Với port dùng <code>"icon": "icon.png"</code> trong <code>config.json</code>, chép ảnh vào <code>Ports/&lt;thư mục game&gt;/</code> trên thẻ nhớ. Kiểm tra tên tệp và sao lưu icon cũ trước khi thay. Một số port kiểm tra cả mã băm của icon.</p>
+  </div>
 </dialog>
 <div role="status" id="toast" hidden></div>
 <script>/*script*/</script>

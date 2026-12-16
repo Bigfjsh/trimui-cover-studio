@@ -15,6 +15,15 @@ Thả ảnh PNG, JPG hoặc WebP vào trang rồi bấm **Tải icon.png**. Côn
 
 Kiểm tra trường `icon` trong `config.json` của port. Nếu giá trị là `icon.png`, sao lưu ảnh cũ rồi chép ảnh mới vào cùng thư mục với `config.json`. Một số port kiểm tra mã băm của icon khi khởi động.
 
+## [Tạo icon ứng dụng](https://bigfjsh.github.io/trimui-cover-studio/#apps)
+
+Thả ảnh vào tab **Icon ứng dụng**. Với app đã có sẵn, thả kèm `config.json` để công cụ tự chọn cách căn và giữ đúng tên tệp PNG. Cả hai tệp chỉ được đọc trong trình duyệt.
+
+- **App mới** dùng `icontop` như các ứng dụng mặc định trên Brick Pro StockOS 1.1.1. Đặt `"icon": ""` và `"icontop": "icon.png"` trong `config.json`. Ảnh nằm trong khung 200 × 200 px, lề đều 50 px.
+- **App đang dùng `icon`** có thể giữ nguyên cấu hình. Công cụ căn hình vào khung 160 × 160 px, cách mép trái 70 px và mép trên 40 px để khớp vùng nhám của lưới 3 × 2. Ở các mức khác, hình có thể nhỏ hơn hoặc lệch so với app dùng `icontop`.
+
+Công cụ tự bỏ lề trong suốt, giữ tỉ lệ và bo góc. Chọn **Trên máy** để so với hai icon mẫu hoặc **Ảnh PNG** để xem phần trong suốt. Tải PNG 300 × 300 px rồi chép vào đúng đường dẫn của app sau khi sao lưu ảnh cũ. Tên app và hình nền chỉ xuất hiện trong bản mô phỏng.
+
 ## Khung hộp trong suốt
 
 Mẫu vỏ hộp của **fbsgames** được tải từ [Cover Generator của xErik444x](https://xerik444x.github.io/caratula_generator/). Công cụ chỉ giữ viền nhựa và bản lề, bỏ toàn bộ phần in cũ rồi ghép tem TrimUI mới trên máy của bạn. Yêu cầu tải [khung PNG](https://xerik444x.github.io/caratula_generator/img/cover.png) không chứa ảnh bìa hoặc tên game. Nếu không tải được đúng phiên bản của khung, công cụ dùng mẫu 3D dự phòng có sẵn trong HTML.
