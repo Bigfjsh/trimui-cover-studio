@@ -46,6 +46,8 @@ small{color:var(--muted);font-weight:440;font-size:12px}
 #types button[aria-pressed=true] svg{display:block}
 #types svg{display:none;position:absolute;right:6px;top:6px;background:var(--orange);color:white;stroke-width:3;padding:2px;border-radius:50%;width:15px;height:15px}
 #caseColors{margin-top:17px}
+#credit{font-size:11px;display:block;margin-top:13px;color:#6b707a}
+#credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .hex{display:flex;align-items:center;gap:4px;border:1px solid #dedfe4;border-radius:7px;background:#fff;padding:5px 8px;font:500 12px Inter;color:var(--muted)}
 .hex:focus-within{border-color:var(--orange)}
 #hex{width:59px;font:600 13px Consolas,monospace;letter-spacing:.8px;border:none;outline:none;padding:0;color:var(--text);text-transform:uppercase}

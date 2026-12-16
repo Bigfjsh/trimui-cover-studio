@@ -14,7 +14,7 @@ for(const [name,font,style,weight] of [['inter','Inter','normal','100 900'],['ti
    css+='@font-face{font-family:'+font+';font-weight:'+weight+';font-style:'+style+';src:url(data:font/woff2;base64,'+data+') format("woff2");unicode-range:'+range+'}\n'
  }
 }
-const script=['landscape.js','case.js','render.js','app.js'].map(src).join('\n')
+const script=['landscape.js','case.js','sleeve.js','render.js','app.js'].map(src).join('\n')
 const licenses=['inter','barlow'].map(name=>src('vendor/'+name+'.txt')).join('\n')
 const html=src('page.html').replace('/*styles*/',()=>css+src('style.css')).replace('/*script*/',()=>script)
 const page=html+'\n<!--\n'+licenses+'\n-->\n'

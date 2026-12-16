@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id)
 const stage=document.querySelector('.stage'),art=$('art')
 const demo=landscape()
 let picture=demo,objectURL='',serial=0,drag=null,messageTimer,example=true
-const state={type:'case',model:'BRICK PRO',accent:'#ff6429',caseColor:'#fa5925',fit:'cover',x:0,y:0,zoom:1}
+const state={type:'case',model:'BRICK PRO',accent:'#ff6429',caseColor:'#8739da',fit:'cover',x:0,y:0,zoom:1}
 const palette=[
  ['Cam','#fa5925'],['Tím','#8739da'],['Xanh dương','#1e88e5'],['Đỏ','#e43750'],
  ['Xanh lá','#20ac74'],['Hồng','#e62293'],['Đen','#272932'],['Bạc','#d2d7df']
@@ -66,6 +66,7 @@ function resize(){
 new ResizeObserver(resize).observe(stage)
 function refresh(minis=false){
  $('caseColors').hidden=state.type!=='case'
+ $('credit').hidden=state.type!=='case'
  state.title=example?'Sunset Trails':$('title').value
  state.subtitle=example?'Adventure':$('sub').value
  state.showTitle=state.showSub=example||$('withText').checked
@@ -120,7 +121,9 @@ art.onpointerdown=e=>{
 }
 art.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return
- const t=templates[state.type],{mx,my}=placement(state,picture,t),k=t.w/art.getBoundingClientRect().width
+ const t=templates[state.type],sleeve=state.type==='case'&&sleevePixels
+ const frame=sleeve?(state.fit==='contain'?safeInsert:fullInsert):t
+ const {mx,my}=placement(state,picture,frame),k=t.w/art.getBoundingClientRect().width
  state.x=mx>0.001?cap(drag.a+(e.clientX-drag.x)*k/mx):0
  state.y=my>0.001?cap(drag.b+(e.clientY-drag.y)*k/my):0
  refresh()
@@ -173,8 +176,10 @@ window.ondragover=e=>{
 }
 window.ondragleave=e=>{if(!e.relatedTarget)$('drop').hidden=true}
 window.ondrop=e=>{e.preventDefault();$('drop').hidden=true;loadFile(e.dataTransfer.files[0])}
-$('save').onclick=()=>{
+const sleeveReady=loadSleeve().then(()=>refresh(true))
+$('save').onclick=async()=>{
  $('save').disabled=true
+ if(state.type==='case')await sleeveReady
  outputCanvas(state,picture).toBlob(blob=>{
    $('save').disabled=false
    if(!blob)return message('Không tạo được PNG. Hãy thử ảnh khác.')

@@ -15,6 +15,10 @@ Thả ảnh PNG, JPG hoặc WebP vào trang rồi bấm **Tải icon.png**. Côn
 
 Kiểm tra trường `icon` trong `config.json` của port. Nếu giá trị là `icon.png`, sao lưu ảnh cũ rồi chép ảnh mới vào cùng thư mục với `config.json`. Một số port kiểm tra mã băm của icon khi khởi động.
 
+## Khung hộp trong suốt
+
+Mẫu vỏ hộp của **fbsgames** được tải từ [Cover Generator của xErik444x](https://xerik444x.github.io/caratula_generator/). Trình duyệt ghép tranh, đổi màu và thay nhãn TrimUI trên máy của bạn. Yêu cầu tải [khung PNG](https://xerik444x.github.io/caratula_generator/img/cover.png) không chứa ảnh bìa hoặc tên game. Nếu không tải được đúng phiên bản của khung, công cụ dùng mẫu 3D dự phòng có sẵn trong HTML.
+
 ## Phát triển
 
 Mở `docs/index.html` trực tiếp để dùng offline. Sau khi chỉnh sửa mã trong `src/`, chạy `node build.cjs` để tạo lại trang và bản HTML độc lập. Không cần cài thêm gói npm.
