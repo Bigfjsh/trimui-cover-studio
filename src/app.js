@@ -2,7 +2,50 @@ const $=id=>document.getElementById(id)
 const stage=document.querySelector('.stage'),art=$('art')
 const demo=landscape()
 let picture=demo,objectURL='',serial=0,drag=null,messageTimer,example=true
-const state={type:'case',model:'BRICK PRO',accent:'#ff6429',fit:'cover',x:0,y:0,zoom:1}
+const state={type:'case',model:'BRICK PRO',accent:'#ff6429',caseColor:'#fa5925',fit:'cover',x:0,y:0,zoom:1}
+const palette=[
+ ['Cam','#fa5925'],['Tím','#8739da'],['Xanh dương','#1e88e5'],['Đỏ','#e43750'],
+ ['Xanh lá','#20ac74'],['Hồng','#e62293'],['Đen','#272932'],['Bạc','#d2d7df']
+]
+for(const [name,color] of palette){
+ const b=document.createElement('button')
+ b.title=name;b.setAttribute('aria-label',name)
+ b.dataset.color=color
+ b.style.setProperty('--paint',color)
+ b.style.setProperty('--ring',color)
+ b.onclick=()=>setCaseColor(color)
+ $('swatches').insertBefore(b,$('customColor'))
+}
+function syncColor(){
+ const hex=state.caseColor
+ $('color').value=hex
+ if(document.activeElement!==$('hex'))$('hex').value=hex.slice(1).toUpperCase()
+ for(const b of $('swatches').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.color===hex)
+ const custom=!palette.some(([,value])=>value===hex)
+ $('customColor').classList.toggle('active',custom)
+ $('customColor').style.setProperty('--inside',custom?hex:'#ffffff')
+ $('customColor').style.setProperty('--ring',hex)
+}
+function setCaseColor(hex){
+ state.caseColor=hex.toLowerCase()
+ if($('toast').textContent.startsWith('Mã HEX'))$('toast').hidden=true
+ syncColor()
+ refresh(true)
+}
+$('color').oninput=e=>setCaseColor(e.target.value)
+$('hex').onfocus=e=>e.target.select()
+$('hex').oninput=e=>{
+ const value=e.target.value.trim().replace(/^#/,'')
+ if(/^[a-f\d]{6}$/i.test(value))setCaseColor('#'+value)
+}
+$('hex').onblur=e=>{
+ const value=e.target.value.trim().replace(/^#/,'')
+ if(/^[a-f\d]{3}$/i.test(value))setCaseColor('#'+value.replace(/./g,'$&$&'))
+ else if(!/^[a-f\d]{6}$/i.test(value))message('Mã HEX cần 3 hoặc 6 ký tự từ 0–9 và A–F.')
+ e.target.value=state.caseColor.slice(1).toUpperCase()
+}
+$('hex').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
+syncColor()
 const cap=(v,a=-1,b=1)=>Math.min(b,Math.max(a,v))
 function sizeOf(s){
  const t=templates[s.type]
@@ -22,6 +65,7 @@ function resize(){
 }
 new ResizeObserver(resize).observe(stage)
 function refresh(minis=false){
+ $('caseColors').hidden=state.type!=='case'
  state.title=example?'Sunset Trails':$('title').value
  state.subtitle=example?'Adventure':$('sub').value
  state.showTitle=state.showSub=example||$('withText').checked

@@ -9,6 +9,7 @@ Thả ảnh PNG, JPG hoặc WebP vào trang rồi bấm **Tải icon.png**. Côn
 ## Tạo bìa cho game port
 
 - Chọn **Hộp 3D**, **Thẻ SD** hoặc **Ngang**. Đổi tên máy in trên bìa bằng menu phía trên bản xem trước.
+- Với **Hộp 3D**, chọn một trong tám màu có sẵn, dùng vòng màu hoặc nhập mã HEX như `#1E88E5`. Màu áp dụng cho nhãn, gáy và viền hộp, giữ nguyên màu tranh.
 - **Vừa khung** giữ trọn ảnh gốc. **Lấp đầy** cho phép cắt ảnh và kéo để chọn vùng hiển thị.
 - Giữ **Ports · 200 × 200** nếu thường đổi giữa ba mức hiển thị trên Brick Pro StockOS. Khung vuông có lề trong suốt để bìa giữ tỉ lệ và không che tên game. Khi dùng riêng mức lớn, **400 × 300** cho nhiều chi tiết hơn nhưng có thể bị kéo dài ở lưới vừa và nhỏ.
 

@@ -60,6 +60,18 @@ small{color:var(--muted);font-weight:440;font-size:12px}
 #types button[data-type=wide] canvas{width:74%}
 #types button[aria-pressed=true] svg{display:block}
 #types svg{display:none;position:absolute;right:6px;top:6px;background:var(--orange);color:white;stroke-width:3;padding:2px;border-radius:50%;width:15px;height:15px}
+#caseColors{margin-top:17px}
+.hex{display:flex;align-items:center;gap:4px;border:1px solid #dedfe4;border-radius:7px;background:#fff;padding:5px 8px;font:500 12px Inter;color:var(--muted)}
+.hex:focus-within{border-color:var(--orange)}
+#hex{width:59px;font:600 13px Consolas,monospace;letter-spacing:.8px;border:none;outline:none;padding:0;color:var(--text);text-transform:uppercase}
+#swatches{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:11px 4px 3px}
+#swatches button,#customColor{position:relative;width:min(9.1%,29px);aspect-ratio:1;border-radius:50%;background:var(--paint);box-shadow:inset 0 0 0 1px #1214171f;transition:transform .12s;cursor:pointer}
+#swatches button:hover,#customColor:hover{transform:scale(1.1)}
+#swatches button[aria-pressed=true],#customColor.active{box-shadow:inset 0 0 0 1px #1214171a,0 0 0 2px white,0 0 0 4px var(--ring)}
+#customColor{background:conic-gradient(#ff4646,#ffcb27,#30ce66,#32beee,#5451ec,#df45ee,#ff4646)}
+#customColor:before{position:absolute;content:'';inset:20%;border:2px solid white;border-radius:50%;background:var(--inside,#fff)}
+#color{position:absolute;width:100%;height:100%;inset:0;opacity:0;cursor:pointer}
+#customColor:focus-within{outline:2px solid #393f48;outline-offset:4px}
 #reset{font-size:12px;gap:5px;color:var(--muted);font-weight:500}
 #reset:hover{color:var(--orange)}
 #reset svg{width:15px;height:15px}
@@ -171,6 +183,15 @@ dialog::backdrop{background:#12131866}
     <section>
       <h2>Kiểu bìa</h2>
       <div id="types"></div>
+      <div id="caseColors">
+        <div class="row">
+          <h2 id="colorHeading">Màu hộp</h2>
+          <label class="hex">#<input id="hex" type="text" value="FA5925" spellcheck="false" autocapitalize="characters" maxlength="7" autocomplete="off" aria-label="Mã màu HEX"></label>
+        </div>
+        <div id="swatches" role="group" aria-labelledby="colorHeading">
+          <label id="customColor" title="Chọn màu khác"><input id="color" type="color" value="#fa5925" aria-label="Chọn màu khác"></label>
+        </div>
+      </div>
     </section>
     <section>
       <div class="row"><h2>Căn ảnh</h2><button id="reset"><svg><use href="#resetIcon"/></svg>Đặt lại</button></div>
@@ -359,29 +380,37 @@ function caseEdge(g,path,colors){
    g.lineWidth=width;g.strokeStyle=color;g.stroke(path)
  }
 }
-function caseFace(g,s,img,t){
+function caseInk(hex){
+ const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16))
+ const mix=(to,amount)=>'rgb('+rgb.map((x,i)=>Math.round(x+(to[i]-x)*amount)).join(',')+')'
+ const light=n=>mix([255,255,255],n),dark=n=>mix([9,11,24],n)
+ const bright=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>166
+ return {light,dark,ink:bright?'#171a23':'#ffffff',foil:n=>bright?dark(n):light(n)}
+}
+function caseFace(g,s,img,t,colors){
+ const {light,dark,ink,foil}=colors
  const edge=new Path2D()
  edge.roundRect(12,13,916,1414,25)
- const acrylic=blend(g,0,0,940,1440,['#f9ffff','#8996ae','#f3faff','#b4c5db','#65748d','#f4fbff','#9aaabd'])
+ const acrylic=blend(g,0,0,940,1440,['#f9ffff',light(.55),'#f3faff',light(.76),'#65748d','#f4fbff',light(.6)])
  g.fillStyle=acrylic;g.fill(edge)
- caseEdge(g,edge,[[22,'#536078'],[19,acrylic],[13,'#ffffffbc'],[10,'#95a8c4'],[7,acrylic],[3,'#ffffffdf']])
+ caseEdge(g,edge,[[22,dark(.45)],[19,acrylic],[13,'#ffffffbc'],[10,light(.45)],[7,acrylic],[3,'#ffffffdf']])
  g.save()
  g.beginPath();g.roundRect(24,29,892,1382,10);g.clip()
  panel(g,24,29,892,1382,0,'#15131c')
  printArtwork(g,s,img,t)
  // Die-cut header, separated from the artwork by a narrow foil line.
  const ribbon=new Path2D('M24 29H554L478 123Q462 143 440 143H24Z')
- g.fillStyle=blend(g,25,20,480,125,['#b7290a','#f94613','#ff7533']);g.fill(ribbon)
+ g.fillStyle=blend(g,25,20,480,125,[dark(.32),s.caseColor,light(.16)]);g.fill(ribbon)
  g.save();g.translate(58,114);g.transform(1,0,-.22,1,0,0)
- g.fillStyle='#fff';g.font='1000 81px Inter';g.letterSpacing='-4px';g.fillText('TRIMUI',0,0)
- for(let i=0;i<3;i++)panel(g,315+24*i,-59,16,60,1,['#ffe5cd','#ffc29a','#ff9f6a'][i])
+ g.fillStyle=ink;g.font='1000 81px Inter';g.letterSpacing='-4px';g.fillText('TRIMUI',0,0)
+ for(let i=0;i<3;i++)panel(g,315+24*i,-59,16,60,1,foil(.88-i*.23))
  g.restore()
  g.fillStyle='#fff';g.textAlign='right';g.letterSpacing='2px';g.font='850 38px Inter'
  g.fillText(s.model,880,88,275)
- g.fillStyle='#ff9765';g.font='700 17px Inter';g.letterSpacing='5px'
+ g.fillStyle=light(.44);g.font='700 17px Inter';g.letterSpacing='5px'
  g.fillText('GAME PORT',882,119)
  g.textAlign='start';g.letterSpacing='0px'
- panel(g,24,142,892,3,0,'#ff7344')
+ panel(g,24,142,892,3,0,light(.22))
  // Curved reflections on the clear sleeve.
  panel(g,24,29,892,1382,0,blend(g,24,0,57,0,['#050d1d94','#e3f3ff55','#fff1','#fff0']))
  panel(g,875,29,41,1382,0,blend(g,875,0,41,0,['#eefaff00','#e6f4ff11','#0105159a']))
@@ -397,22 +426,22 @@ function caseFace(g,s,img,t){
    for(const x of [62,172,702,813])panel(g,x,y+4,56,7,3,'#fff9')
  }
 }
-function caseSpine(g,s){
+function caseSpine(g,s,{light,dark}){
  const edge=new Path2D('M91 2L21 35Q2 44 2 67V1373Q2 1396 21 1405L91 1438Z')
- g.fillStyle=blend(g,0,0,92,0,['#73869f','#fff','#8891a5','#eff6ff','#8c9caf','#fff','#c3d1e7'])
+ g.fillStyle=blend(g,0,0,92,0,['#73869f','#fff',light(.56),'#eff6ff','#8c9caf','#fff',light(.7)])
  g.fill(edge)
  g.save();g.clip(edge)
  const insert=new Path2D('M12 68L90 29V1411L12 1372Z')
- g.fillStyle=blend(g,0,0,92,0,['#10101b','#363340','#171422','#171421','#2d2835','#0d0c15'])
+ g.fillStyle=blend(g,0,0,92,0,[dark(.95),dark(.68),dark(.88),dark(.91),dark(.78),'#0d0c15'])
  g.fill(insert)
- g.fillStyle=blend(g,0,0,90,0,['#a53c1c','#ea5226','#b3340e'])
+ g.fillStyle=blend(g,0,0,90,0,[dark(.48),s.caseColor,dark(.32)])
  g.fill(new Path2D('M12 68L90 29V143L12 174Z'))
  g.save();g.translate(51,720);g.rotate(Math.PI/2)
  g.transform(1,0,-.18,1,0,0);g.textAlign='center';g.fillStyle='#fcfbff'
  g.font='1000 63px Inter';g.letterSpacing='-2px';g.fillText('TRIMUI',-128,22)
  g.font='700 26px Inter';g.letterSpacing='3px';g.fillText(s.model,131,11,222)
  g.restore()
- for(let i=0;i<3;i++)panel(g,33,1260+20*i,38,12,1,s.accent)
+ for(let i=0;i<3;i++)panel(g,33,1260+20*i,38,12,1,light(.12))
  panel(g,6,34,18,1372,8,blend(g,6,0,18,0,['#ffffff15','#fff8','#bbc7fd00']))
  panel(g,74,8,14,1424,5,blend(g,74,0,14,0,['#fcffff00','#ebfbff80','#fff0']))
  g.restore()
@@ -420,13 +449,14 @@ function caseSpine(g,s){
 // Project vertical lines with perspective-correct texture coordinates.
 // Each output column is filled once, avoiding seams between triangles.
 function renderCase(g,s,img,t){
+ const colors=caseInk(s.caseColor)
  const face=document.createElement('canvas')
  face.width=940;face.height=1440
- caseFace(face.getContext('2d'),s,img,t)
+ caseFace(face.getContext('2d'),s,img,t,colors)
  const result=document.createElement('canvas')
  result.width=t.w;result.height=t.h
  const out=result.getContext('2d')
- caseSpine(out,s)
+ caseSpine(out,s,colors)
  const left=82,span=t.w-left,farScale=.906
  for(let x=0;x<span;x++){
    const u=(x+.5)/span,scale=1-u*(1-farScale)
@@ -614,7 +644,50 @@ const $=id=>document.getElementById(id)
 const stage=document.querySelector('.stage'),art=$('art')
 const demo=landscape()
 let picture=demo,objectURL='',serial=0,drag=null,messageTimer,example=true
-const state={type:'case',model:'BRICK PRO',accent:'#ff6429',fit:'cover',x:0,y:0,zoom:1}
+const state={type:'case',model:'BRICK PRO',accent:'#ff6429',caseColor:'#fa5925',fit:'cover',x:0,y:0,zoom:1}
+const palette=[
+ ['Cam','#fa5925'],['Tím','#8739da'],['Xanh dương','#1e88e5'],['Đỏ','#e43750'],
+ ['Xanh lá','#20ac74'],['Hồng','#e62293'],['Đen','#272932'],['Bạc','#d2d7df']
+]
+for(const [name,color] of palette){
+ const b=document.createElement('button')
+ b.title=name;b.setAttribute('aria-label',name)
+ b.dataset.color=color
+ b.style.setProperty('--paint',color)
+ b.style.setProperty('--ring',color)
+ b.onclick=()=>setCaseColor(color)
+ $('swatches').insertBefore(b,$('customColor'))
+}
+function syncColor(){
+ const hex=state.caseColor
+ $('color').value=hex
+ if(document.activeElement!==$('hex'))$('hex').value=hex.slice(1).toUpperCase()
+ for(const b of $('swatches').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.color===hex)
+ const custom=!palette.some(([,value])=>value===hex)
+ $('customColor').classList.toggle('active',custom)
+ $('customColor').style.setProperty('--inside',custom?hex:'#ffffff')
+ $('customColor').style.setProperty('--ring',hex)
+}
+function setCaseColor(hex){
+ state.caseColor=hex.toLowerCase()
+ if($('toast').textContent.startsWith('Mã HEX'))$('toast').hidden=true
+ syncColor()
+ refresh(true)
+}
+$('color').oninput=e=>setCaseColor(e.target.value)
+$('hex').onfocus=e=>e.target.select()
+$('hex').oninput=e=>{
+ const value=e.target.value.trim().replace(/^#/,'')
+ if(/^[a-f\d]{6}$/i.test(value))setCaseColor('#'+value)
+}
+$('hex').onblur=e=>{
+ const value=e.target.value.trim().replace(/^#/,'')
+ if(/^[a-f\d]{3}$/i.test(value))setCaseColor('#'+value.replace(/./g,'$&$&'))
+ else if(!/^[a-f\d]{6}$/i.test(value))message('Mã HEX cần 3 hoặc 6 ký tự từ 0–9 và A–F.')
+ e.target.value=state.caseColor.slice(1).toUpperCase()
+}
+$('hex').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
+syncColor()
 const cap=(v,a=-1,b=1)=>Math.min(b,Math.max(a,v))
 function sizeOf(s){
  const t=templates[s.type]
@@ -634,6 +707,7 @@ function resize(){
 }
 new ResizeObserver(resize).observe(stage)
 function refresh(minis=false){
+ $('caseColors').hidden=state.type!=='case'
  state.title=example?'Sunset Trails':$('title').value
  state.subtitle=example?'Adventure':$('sub').value
  state.showTitle=state.showSub=example||$('withText').checked
