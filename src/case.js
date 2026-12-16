@@ -50,22 +50,35 @@ function caseFace(g,s,img,t,colors){
    for(const x of [62,172,702,813])panel(g,x,y+4,56,7,3,'#fff9')
  }
 }
-function caseSpine(g,s,{light,dark}){
+// Print flat type first, then project the entire spine onto its four corners.
+// The top and bottom of each letter converge with the case edges.
+function printSpine(g,s,{light,dark},x0,x1,topLeft,topRight,bottomLeft,bottomRight){
+ const strip=surface(120,1440),p=strip.getContext('2d')
+ panel(p,0,0,120,1440,0,blend(p,0,0,120,0,[dark(.87),dark(.73),dark(.9),dark(.8),dark(.91)]))
+ panel(p,0,0,120,118,0,blend(p,0,0,120,0,[dark(.36),s.caseColor,dark(.32)]))
+ p.save();p.translate(60,720);p.rotate(Math.PI/2)
+ p.textAlign='center';p.fillStyle='#fcfbff'
+ p.font='1000 98px Inter';p.letterSpacing='-2px'
+ p.fillText('TRIMUI',-155,35,270)
+ p.font='700 39px Inter';p.letterSpacing='4px'
+ p.fillText(s.model,134,14,223)
+ p.restore()
+ for(let i=0;i<3;i++)panel(p,30,1293+19*i,60,11,1,light(.12))
+ panel(p,0,0,120,1440,0,blend(p,0,0,120,0,['#ffffff42','#ffffff08','#fff0','#0a0b160a','#ffffff20']))
+ const far=bottomLeft-topLeft,near=bottomRight-topRight
+ for(let x=x0;x<x1;x++){
+   const u=(x-x0+.5)/(x1-x0),h=far+(near-far)*u
+   const sx=119*u*near/h
+   g.drawImage(strip,sx,0,1,1440,x,topLeft+u*(topRight-topLeft),1,h)
+ }
+}
+function caseSpine(g,s,colors){
+ const {light}=colors
  const edge=new Path2D('M91 2L21 35Q2 44 2 67V1373Q2 1396 21 1405L91 1438Z')
  g.fillStyle=blend(g,0,0,92,0,['#73869f','#fff',light(.56),'#eff6ff','#8c9caf','#fff',light(.7)])
  g.fill(edge)
  g.save();g.clip(edge)
- const insert=new Path2D('M12 68L90 29V1411L12 1372Z')
- g.fillStyle=blend(g,0,0,92,0,[dark(.95),dark(.68),dark(.88),dark(.91),dark(.78),'#0d0c15'])
- g.fill(insert)
- g.fillStyle=blend(g,0,0,90,0,[dark(.48),s.caseColor,dark(.32)])
- g.fill(new Path2D('M12 68L90 29V143L12 174Z'))
- g.save();g.translate(51,720);g.rotate(Math.PI/2)
- g.transform(1,0,-.18,1,0,0);g.textAlign='center';g.fillStyle='#fcfbff'
- g.font='1000 63px Inter';g.letterSpacing='-2px';g.fillText('TRIMUI',-128,22)
- g.font='700 26px Inter';g.letterSpacing='3px';g.fillText(s.model,131,11,222)
- g.restore()
- for(let i=0;i<3;i++)panel(g,33,1260+20*i,38,12,1,light(.12))
+ printSpine(g,s,colors,12,90,68,29,1372,1411)
  panel(g,6,34,18,1372,8,blend(g,6,0,18,0,['#ffffff15','#fff8','#bbc7fd00']))
  panel(g,74,8,14,1424,5,blend(g,74,0,14,0,['#fcffff00','#ebfbff80','#fff0']))
  g.restore()

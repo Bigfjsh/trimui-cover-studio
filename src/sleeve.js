@@ -53,13 +53,7 @@ function drawSleeve(g,s,img,t){
  const face=surface(940,1440)
  caseFace(face.getContext('2d'),s,img,t,colors)
  const projected=surface(1024,1536),out=projected.getContext('2d')
- const spine=surface(94,1440)
- caseSpine(spine.getContext('2d'),s,colors)
- // Align the print fold with the retained hinge.
- for(let x=0;x<58;x++){
-   const u=(x+.5)/58
-   out.drawImage(spine,13+u*75,70-37*u,1,1300+74*u,15+x,70-32*u,1,1396+61*u)
- }
+ printSpine(out,s,colors,15,73,70,38,1466,1495)
  for(let x=0;x<900;x++){
    const u=(x+.5)/900,k=1-.074*u
    const sx=24+891*u*.926/k
