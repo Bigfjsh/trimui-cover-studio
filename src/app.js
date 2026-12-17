@@ -50,6 +50,7 @@ const cap=(v,a=-1,b=1)=>Math.min(b,Math.max(a,v))
 function sizeOf(s){
  const t=templates[s.type]
  if($('size').value==='ports')return [200,200]
+ if($('size').value==='portsLarge')return [500,500]
  return $('size').value==='native'?[t.w,t.h]:$('size').value.split('x').map(Number)
 }
 function message(txt){
@@ -80,7 +81,8 @@ function refresh(minis=false){
  draw(art,state,picture)
  $('deviceName').textContent=$('model').value
  const size=$('size').value
- $('dim').textContent=size==='ports'?'Ports · 200 × 200':size==='500x500'?'Ports · 500 × 500':sizeOf(state).join(' × ')+' px'
+ const label={ports:'Ports · 200 × 200','500x500':'Ports · 500 × 500',portsLarge:'500 × 500 · Mức lớn'}
+ $('dim').textContent=label[size]||sizeOf(state).join(' × ')+' px'
  for(const btn of $('types').children){
    const type=btn.dataset.type
    btn.setAttribute('aria-pressed',type===state.type)

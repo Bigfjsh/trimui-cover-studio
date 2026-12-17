@@ -11,8 +11,9 @@ Thả ảnh PNG, JPG hoặc WebP vào trang rồi bấm **Tải icon.png**. Côn
 - Chọn **Hộp 3D**, **Thẻ SD** hoặc **Ngang**. Đổi tên máy in trên bìa bằng menu phía trên bản xem trước.
 - Với **Hộp 3D**, chọn một trong tám màu có sẵn, dùng vòng màu hoặc nhập mã HEX như `#1E88E5`. Màu áp dụng cho tem GAME PORT và gáy hộp, giữ nguyên màu tranh.
 - **Vừa khung** giữ trọn ảnh gốc. **Lấp đầy** cho phép cắt ảnh và kéo để chọn vùng hiển thị.
-- Giữ **Ports · 200 × 200** nếu thường đổi giữa ba mức hiển thị trên Brick Pro StockOS. Khung vuông có lề trong suốt để bìa giữ tỉ lệ và không che tên game.
-- Khi dùng mức lớn, chọn **Ports · 500 × 500**. Phần hộp 3D có kích thước 250 × 375 px thay vì 100 × 150 px trên bản Ports 200. Cách căn này dựa trên kích thước ô 500 × 500 đã đo ở mức lớn. Các mức khác có thể căn khác.
+- Mặc định **Ports · 500 × 500 · Cả 3 mức** dành cho Brick Pro StockOS. Hộp 3D nằm trong khung 200 × 300 px trên nền trong suốt. Lề được tính theo số đo của lưới 3 × 2 để chừa chỗ cho tên game.
+- Nếu chỉ xem ở mức lớn, chọn **Ports · 500 × 500 · Mức lớn** để dùng hộp 250 × 375 px. Bản này có thể đè lên tên game ở lưới 3 × 2.
+- **Ports · 200 × 200** giữ cách căn cũ với hộp 100 × 150 px. Khi phóng lớn, hình có thể lộ điểm ảnh.
 - **200 × 200 sát mép** và **300 × 300** tận dụng toàn bộ chiều cao hoặc chiều rộng, có thể lấn tên game ở lưới 3 × 2. **400 × 300** có thể bị kéo dài ở lưới vừa và nhỏ.
 
 Nên thả ảnh gốc có độ phân giải cao vào trang. Khi xuất PNG nhỏ, công cụ thu trực tiếp từ bản dựng lớn bằng bộ lọc Lanczos 3 và tăng nhẹ tương phản ở các chi tiết. Phóng lại một PNG đã thu nhỏ sẽ không khôi phục được chi tiết gốc.

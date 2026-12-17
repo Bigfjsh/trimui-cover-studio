@@ -154,14 +154,17 @@ function outputCanvas(s,img){
  const [w,h]=sizeOf(s)
  const temp=document.createElement('canvas')
  draw(temp,s,img)
- return fitOutput(temp,w,h,$('size').value==='ports'||$('size').value==='500x500')
+ return fitOutput(temp,w,h,$('size').value)
 }
-// Brick Pro StockOS measures the two axes independently in grid views.
-// Leave space below the art for the game label in the six-tile view.
-function fitOutput(source,w,h,ports){
+// StockOS fits a 500 px square into 300 px in the six-tile view.
+// At 60% height the art ends near row 230, above the label at row 237.
+// Preserve the same center as the large preset across all three views.
+function fitOutput(source,w,h,size){
  if(w===source.width&&h===source.height)return source
  const c=surface(w,h),g=c.getContext('2d')
- const k=Math.min(w*(ports ? .92 : 1)/source.width,h*(ports ? .75 : 1)/source.height)
+ const ports=size==='ports'||size==='portsLarge'||size==='500x500'
+ const heightRatio=size==='500x500' ? .60 : ports ? .75 : 1
+ const k=Math.min(w*(ports ? .92 : 1)/source.width,h*heightRatio/source.height)
  const width=Math.round(source.width*k),height=Math.round(source.height*k)
  const left=Math.round((w-width)/2),top=Math.round(h*(ports ? .465 : .5)-height/2)
  g.putImageData(shrinkCover(source,width,height),left,top)
