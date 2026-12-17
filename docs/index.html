@@ -1152,7 +1152,7 @@ function refresh(minis=false){
  }
  resize()
 }
-function center(mode=!appMode&&picture===demo?'cover':'contain'){
+function center(mode=appMode?'contain':'cover'){
  Object.assign(appMode?iconState:state,{fit:mode,x:0,y:0,zoom:1})
  refresh(true)
 }
