@@ -12,6 +12,7 @@ function caseInk(hex){
  return {light,dark,ink:bright?'#171a23':'#ffffff',foil:n=>bright?dark(n):light(n)}
 }
 function caseFace(g,s,img,t,colors){
+ g.imageSmoothingQuality='high'
  const {light,dark,ink,foil}=colors
  const edge=new Path2D()
  edge.roundRect(12,13,916,1414,25)

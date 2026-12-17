@@ -151,21 +151,96 @@ function printArtwork(g,s,img,t,wide=false){
  g.restore()
 }
 function outputCanvas(s,img){
- const t=templates[s.type], [w,h]=sizeOf(s)
+ const [w,h]=sizeOf(s)
  const temp=document.createElement('canvas')
  draw(temp,s,img)
- return fitOutput(temp,w,h,$('size').value==='ports')
+ return fitOutput(temp,w,h,$('size').value==='ports'||$('size').value==='500x500')
 }
 // Brick Pro StockOS measures the two axes independently in grid views.
 // Leave space below the art for the game label in the six-tile view.
 function fitOutput(source,w,h,ports){
- const c=document.createElement('canvas')
- c.width=w;c.height=h
- const g=c.getContext('2d')
- const k=Math.min((ports?184:w)/source.width,(ports?150:h)/source.height)
- const width=source.width*k,height=source.height*k
- g.imageSmoothingQuality='high'
- const centerY=h/2-(ports?7:0)
- g.drawImage(source,(w-width)/2,centerY-height/2,width,height)
+ if(w===source.width&&h===source.height)return source
+ const c=surface(w,h),g=c.getContext('2d')
+ const k=Math.min(w*(ports ? .92 : 1)/source.width,h*(ports ? .75 : 1)/source.height)
+ const width=Math.round(source.width*k),height=Math.round(source.height*k)
+ const left=Math.round((w-width)/2),top=Math.round(h*(ports ? .465 : .5)-height/2)
+ g.putImageData(shrinkCover(source,width,height),left,top)
  return c
+}
+
+// Each destination pixel integrates the source over a scaled Lanczos-3
+// footprint. Cache weights per axis, never resize an earlier thumbnail.
+function filterAxis(input,output){
+ const step=input/output,radius=3*step
+ return Array.from({length:output},(_,i)=>{
+   const center=(i+.5)*step-.5
+   const first=Math.max(0,Math.ceil(center-radius))
+   const end=Math.min(input,Math.floor(center+radius)+1)
+   const weights=new Float32Array(end-first)
+   const coverage=new Float32Array(end-first)
+   let total=0
+   for(let j=first;j<end;j++){
+     const x=Math.PI*(j-center)/step
+     const weight=x===0?1:3*Math.sin(x)*Math.sin(x/3)/(x*x)
+     weights[j-first]=weight
+     // Pixel coverage has no negative lobes or echoes in transparent space.
+     coverage[j-first]=Math.max(0,Math.min(j+1,(i+1)*step)-Math.max(j,i*step))/step
+     total+=weight
+   }
+   for(let j=0;j<weights.length;j++)weights[j]/=total
+   return {first,weights,coverage}
+ })
+}
+function shrinkCover(source,w,h){
+ const sw=source.width,sh=source.height
+ const pixels=source.getContext('2d').getImageData(0,0,sw,sh).data
+ const columns=filterAxis(sw,w),rows=filterAxis(sh,h)
+ const line=new Float32Array(w*sh*4)
+ const opacity=new Float32Array(w*sh)
+ const result=new ImageData(w,h),out=result.data
+ // Premultiply before filtering, so transparent margins can't bleed
+ // into the plastic rim. Keep signed floats until both passes finish.
+ for(let y=0;y<sh;y++)for(let x=0;x<w;x++){
+   const {first,weights,coverage}=columns[x]
+   let at=(y*sw+first)*4,r=0,g=0,b=0,a=0,area=0
+   for(let j=0;j<weights.length;j++,at+=4){
+     const f=weights[j]*pixels[at+3]
+     area+=coverage[j]*pixels[at+3]
+     r+=pixels[at]*f;g+=pixels[at+1]*f;b+=pixels[at+2]*f;a+=f
+   }
+   const i=(y*w+x)*4
+   opacity[y*w+x]=area
+   line[i]=r;line[i+1]=g;line[i+2]=b;line[i+3]=a
+ }
+ for(let y=0;y<h;y++){
+   const {first,weights,coverage}=rows[y]
+   for(let x=0;x<w;x++){
+     let at=(first*w+x)*4,r=0,g=0,b=0,a=0,area=0
+     for(let j=0;j<weights.length;j++,at+=w*4){
+       const f=weights[j]
+       area+=coverage[j]*opacity[at/4]
+       r+=line[at]*f;g+=line[at+1]*f;b+=line[at+2]*f;a+=line[at+3]*f
+     }
+     if(a<.5||area<.5)continue
+     const i=(y*w+x)*4
+     out[i]=r/a;out[i+1]=g/a;out[i+2]=b/a;out[i+3]=area
+   }
+ }
+ sharpenPrint(out,w,h)
+ return result
+}
+// Restore a little local contrast to small print. Limit the change near
+// strong edges and leave the translucent outline and alpha untouched.
+function sharpenPrint(p,w,h){
+ const light=new Float32Array(w*h)
+ for(let i=0;i<light.length;i++){
+   light[i]=.2126*p[i*4]+.7152*p[i*4+1]+.0722*p[i*4+2]
+ }
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+   const i=y*w+x,j=i*4
+   if(Math.min(p[j+3],p[j-1],p[j+7],p[j-4*w+3],p[j+4*w+3])<250)continue
+   const avg=(light[i-1]+light[i+1]+light[i-w]+light[i+w])*.25
+   const delta=Math.max(-10,Math.min(10,(light[i]-avg)*.38))
+   p[j]+=delta;p[j+1]+=delta;p[j+2]+=delta
+ }
 }

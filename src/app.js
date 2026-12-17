@@ -79,7 +79,8 @@ function refresh(minis=false){
  state.showTitle=state.showSub=example||$('withText').checked
  draw(art,state,picture)
  $('deviceName').textContent=$('model').value
- $('dim').textContent=$('size').value==='ports'?'Ports · 200 × 200':sizeOf(state).join(' × ')+' px'
+ const size=$('size').value
+ $('dim').textContent=size==='ports'?'Ports · 200 × 200':size==='500x500'?'Ports · 500 × 500':sizeOf(state).join(' × ')+' px'
  for(const btn of $('types').children){
    const type=btn.dataset.type
    btn.setAttribute('aria-pressed',type===state.type)
