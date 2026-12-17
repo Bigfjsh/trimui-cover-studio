@@ -81,7 +81,7 @@ function refresh(minis=false){
  draw(art,state,picture)
  $('deviceName').textContent=$('model').value
  const size=$('size').value
- const label={ports:'Ports · 200 × 200','500x500':'Ports · 500 × 500',portsLarge:'500 × 500 · Mức lớn'}
+ const label={ports:'Ports · 200 × 200','500x500':'500 × 500 · Cả 3 mức',portsLarge:'500 × 500 · Mức lớn'}
  $('dim').textContent=label[size]||sizeOf(state).join(' × ')+' px'
  for(const btn of $('types').children){
    const type=btn.dataset.type

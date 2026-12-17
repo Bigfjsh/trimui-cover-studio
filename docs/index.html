@@ -292,10 +292,10 @@ header nav a[aria-current],header nav a:hover{border-color:var(--orange);color:#
       <span class="hint" id="hint"><svg><use href="#move"/></svg><span id="hintText">Kéo ảnh để căn vị trí</span></span>
       <span class="select size appOnly"><b>PNG</b>300 × 300 px</span>
       <label class="select size portOnly">
-        <b>PNG</b><span id="dim">Ports · 500 × 500</span><svg class="chevron"><use href="#down"/></svg>
+        <b>PNG</b><span id="dim">500 × 500 · Mức lớn</span><svg class="chevron"><use href="#down"/></svg>
         <select id="size" aria-label="Kích thước xuất PNG">
-          <option value="500x500" selected>Ports · 500 × 500 px · Cả 3 mức</option>
-          <option value="portsLarge">Ports · 500 × 500 px · Mức lớn</option>
+          <option value="portsLarge" selected>Ports · 500 × 500 px · Mức lớn</option>
+          <option value="500x500">Ports · 500 × 500 px · Cả 3 mức</option>
           <option value="ports">Ports · 200 × 200 px · Bản cũ</option>
           <option value="400x300">400 × 300 px · Chỉ nên dùng mức lớn</option>
           <option value="150x150">150 × 150 px</option>
@@ -319,8 +319,8 @@ header nav a[aria-current],header nav a:hover{border-color:var(--orange);color:#
   </div>
   <div class="portOnly">
   <p>Thả ảnh vào trang hoặc dán bằng <kbd>Ctrl + V</kbd>. Chọn <b>Tải icon.png</b> để lưu ảnh. Ảnh được xử lý ngay trong trình duyệt.</p>
-  <p>Mặc định <b>Ports · 500 × 500 · Cả 3 mức</b> chừa lề cho tên game ở lưới 3 × 2 trên Brick Pro StockOS. Hãy dùng ảnh gốc để giữ chi tiết.</p>
-  <p>Nếu chỉ xem ở mức lớn, chọn <b>500 × 500 · Mức lớn</b> để hộp 3D cao 375 px thay vì 300 px. Bản này có thể đè lên tên game ở lưới 3 × 2. Bản <b>Ports · 200 × 200</b> cũ vẫn có trong menu.</p>
+  <p>Mặc định <b>Ports · 500 × 500 · Mức lớn</b> tạo hộp 3D cao 375 px. Dùng ảnh gốc để giữ chi tiết. Ở lưới 3 × 2, hộp có thể đè lên tên game.</p>
+  <p>Chọn <b>500 × 500 · Cả 3 mức</b> để thu hộp xuống 300 px và chừa chỗ cho tên game. Bản <b>Ports · 200 × 200</b> cũ vẫn có trong menu.</p>
   <p>Bản <b>200 × 200 sát mép</b> và <b>300 × 300</b> tận dụng hết chiều cao hoặc chiều rộng. Các bản này có thể lấn tên game ở lưới 3 × 2.</p>
   <p>Với port dùng <code>"icon": "icon.png"</code> trong <code>config.json</code>, chép ảnh vào <code>Ports/&lt;thư mục game&gt;/</code> trên thẻ nhớ. Kiểm tra tên tệp và sao lưu icon cũ trước khi thay. Một số port kiểm tra cả mã băm của icon.</p>
   </div>
@@ -1143,7 +1143,7 @@ function refresh(minis=false){
  draw(art,state,picture)
  $('deviceName').textContent=$('model').value
  const size=$('size').value
- const label={ports:'Ports · 200 × 200','500x500':'Ports · 500 × 500',portsLarge:'500 × 500 · Mức lớn'}
+ const label={ports:'Ports · 200 × 200','500x500':'500 × 500 · Cả 3 mức',portsLarge:'500 × 500 · Mức lớn'}
  $('dim').textContent=label[size]||sizeOf(state).join(' × ')+' px'
  for(const btn of $('types').children){
    const type=btn.dataset.type
